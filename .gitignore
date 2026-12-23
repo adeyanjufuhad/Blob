@@ -1,0 +1,8 @@
+bin/
+obj/
+dist/
+*.user
+.vs/
+x-post.md
+living-cursor-demo.html
+shots/
