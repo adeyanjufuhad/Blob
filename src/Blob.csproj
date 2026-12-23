@@ -25,5 +25,16 @@
     <EmbeddedResource Include="blob.ico" LogicalName="blob.ico" />
   </ItemGroup>
 
+  <!-- The ready-to-run download carries its own .NET. That includes WPF, a second window toolkit Blob never uses. -->
+  <ItemGroup>
+    <PublishReadyToRunExclude Include="Microsoft.Windows.SDK.NET.dll" />
+  </ItemGroup>
+  <Target Name="LeaveOutWpf" AfterTargets="ComputeResolvedFilesToPublishList" Condition="'$(SelfContained)' == 'true'">
+    <ItemGroup>
+      <Wpf Include="@(ResolvedFileToPublish)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(Filename)', '^(Presentation|wpfgfx|PenImc|D3DCompiler_47_cor3|ReachFramework|System\.Printing|System\.Windows\.Controls\.Ribbon|System\.Windows\.Input\.Manipulations|WindowsFormsIntegration|UIAutomationClientSideProviders)'))" />
+      <ResolvedFileToPublish Remove="@(Wpf)" />
+    </ItemGroup>
+  </Target>
+
   <Import Project="Shaders.targets" />
 </Project>
