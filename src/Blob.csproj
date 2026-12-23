@@ -9,7 +9,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>BlobApp</RootNamespace>
     <AssemblyName>Blob</AssemblyName>
-    <Version>0.2.1</Version>
+    <Version>0.2.2</Version>
     <Description>Shake your mouse. Your shortcuts bubble out.</Description>
     <ApplicationIcon>blob.ico</ApplicationIcon>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
