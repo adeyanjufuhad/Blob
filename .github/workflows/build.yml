@@ -63,12 +63,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          Compress-Archive out/Blob.exe out/Blob.zip # the same file, less than half the download
           $hash = (Get-FileHash out/Blob.exe -Algorithm SHA256).Hash.ToLower()
           @"
-          Download **Blob.exe** below and open it. There is nothing to install. Then shake your mouse.
+          Download **Blob.exe** below and open it. There is nothing to install. Then shake your mouse. **Blob.zip** holds the same file and is a smaller download; unzip it first.
 
           Blob isn't signed yet, so Windows may say it doesn't recognise it. Choose **More info**, then **Run anyway**. GitHub built this file from the code in this repository.
 
-          SHA-256: ``$hash``
+          SHA-256 of Blob.exe: ``$hash``
           "@ | Set-Content notes.md
-          gh release create $env:GITHUB_REF_NAME out/Blob.exe --verify-tag --title "Blob $($env:GITHUB_REF_NAME.TrimStart('v'))" --notes-file notes.md --generate-notes
+          gh release create $env:GITHUB_REF_NAME out/Blob.exe out/Blob.zip --verify-tag --title "Blob $($env:GITHUB_REF_NAME.TrimStart('v'))" --notes-file notes.md --generate-notes
