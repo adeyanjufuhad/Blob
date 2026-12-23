@@ -161,16 +161,12 @@ No. Blob is built directly on Windows' own graphics and settings.
 
 ## How it works
 
-```mermaid
-flowchart LR
-    A[Mouse moves] --> B{Is it a shake?}
-    B -- no --> A
-    B -- yes --> C[Picture the patch<br>of screen underneath]
-    C --> D[Blur it once]
-    D --> E[Springs move the drops]
-    E --> F[Shader bends, tints<br>and lights the glass]
-    F --> E
-```
+1. **Listen.** Blob watches how the mouse moves and waits for a shake.
+2. **Look.** It takes a picture of the patch of screen underneath and blurs it once.
+3. **Move.** Springs push the drops out into a ring.
+4. **Draw.** For every frame, a shader bends, tints and lights the glass, until everything is still.
+
+What makes it feel the way it does:
 
 - **The glass is one small shader.** It treats every circle as a soft shape and melts nearby ones together. That is where the liquid necks come from. Each edge then bends the blurred picture behind it, like a thick lens.
 - **Everything rides on springs.** Close Blob halfway through opening and it simply turns around, with no jump.
