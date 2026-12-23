@@ -1,0 +1,5 @@
+* text=auto
+*.cs text
+*.hlsl text
+*.gif binary
+*.ico binary

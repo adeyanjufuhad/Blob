@@ -1,0 +1,52 @@
+<Project>
+  <!-- Compiles ui/glass.hlsl while building, with the compiler that ships in Windows. Blob then starts
+       faster and lighter, and a mistake in the shader fails the build instead of someone's PC. -->
+  <UsingTask TaskName="CompileShader" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Source Required="true" />
+      <Entry Required="true" />
+      <Profile Required="true" />
+      <Output Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Code Type="Class" Language="cs"><![CDATA[
+using System; using System.IO; using System.Runtime.InteropServices; using Microsoft.Build.Utilities;
+public class CompileShader : Task
+{
+    public string Source { get; set; } public string Entry { get; set; } public string Profile { get; set; } public string Output { get; set; }
+    [DllImport("d3dcompiler_47.dll", CharSet = CharSet.Ansi)]
+    static extern int D3DCompile(byte[] source, IntPtr length, string name, IntPtr macros, IntPtr include, string entry, string target, uint flags, uint effects, out IntPtr code, out IntPtr errors);
+    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate IntPtr Get(IntPtr self);
+    static byte[] Bytes(IntPtr blob)
+    {
+        var table = Marshal.ReadIntPtr(blob);
+        var data = Marshal.GetDelegateForFunctionPointer<Get>(Marshal.ReadIntPtr(table, 3 * IntPtr.Size))(blob);
+        var bytes = new byte[(int)Marshal.GetDelegateForFunctionPointer<Get>(Marshal.ReadIntPtr(table, 4 * IntPtr.Size))(blob)];
+        Marshal.Copy(data, bytes, 0, bytes.Length); Marshal.Release(blob); return bytes;
+    }
+    public override bool Execute()
+    {
+        var text = File.ReadAllBytes(Source); IntPtr code, errors;
+        var hr = D3DCompile(text, (IntPtr)text.Length, Path.GetFileName(Source), IntPtr.Zero, IntPtr.Zero, Entry, Profile, 1u << 15, 0, out code, out errors);
+        if (hr < 0) { Log.LogError(errors == IntPtr.Zero ? "D3DCompile failed" : System.Text.Encoding.ASCII.GetString(Bytes(errors)).TrimEnd('\0', '\n')); return false; }
+        Directory.CreateDirectory(Path.GetDirectoryName(Output)); File.WriteAllBytes(Output, Bytes(code)); return true;
+    }
+}
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <ItemGroup>
+    <Shader Include="VS"><Profile>vs_4_0</Profile></Shader>
+    <Shader Include="BlurX;BlurY;Glass"><Profile>ps_4_0</Profile></Shader>
+  </ItemGroup>
+
+  <Target Name="CompileShaders" BeforeTargets="AssignTargetPaths" Inputs="$(MSBuildThisFileDirectory)ui\glass.hlsl;$(MSBuildThisFileFullPath)" Outputs="$(IntermediateOutputPath)%(Shader.Identity).cso">
+    <CompileShader Source="$(MSBuildThisFileDirectory)ui\glass.hlsl" Entry="%(Shader.Identity)" Profile="%(Shader.Profile)" Output="$(IntermediateOutputPath)%(Shader.Identity).cso" />
+  </Target>
+  <Target Name="EmbedShaders" AfterTargets="CompileShaders" BeforeTargets="AssignTargetPaths">
+    <ItemGroup>
+      <EmbeddedResource Include="@(Shader->'$(IntermediateOutputPath)%(Identity).cso')" LogicalName="%(Shader.Identity).cso" Type="Non-Resx" WithCulture="false" />
+    </ItemGroup>
+  </Target>
+</Project>

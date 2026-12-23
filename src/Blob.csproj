@@ -15,6 +15,7 @@
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <InvariantGlobalization>true</InvariantGlobalization>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <NoWarn>$(NoWarn);WFO1000</NoWarn> <!-- about the visual form designer, which Blob doesn't use -->
   </PropertyGroup>
 
@@ -30,5 +31,7 @@
     <EmbeddedResource Include="ui\index.html" LogicalName="index.html" />
     <EmbeddedResource Include="blob.ico" LogicalName="blob.ico" />
   </ItemGroup>
+
+  <Import Project="Shaders.targets" />
 
 </Project>
