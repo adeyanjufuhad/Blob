@@ -119,7 +119,8 @@ float4 Glass(float4 pos : SV_Position) : SV_Target
         float2 q = (p - shapes[i].box.xy) / (min(shapes[i].form.y, shapes[i].form.z) * max(shapes[i].more.y, 0.01)) + cell * 0.5;
         if (shapes[i].form.w >= 0 && shapes[i].ink.a > 0 && all(q > 0) && all(q < cell))
         {
-            float2 at = float2(fmod(shapes[i].form.w, columns), floor(shapes[i].form.w / columns)) * cell + q;
+            float row = floor((shapes[i].form.w + 0.5) / columns); // half a step in, so rounding can't pick the row above
+            float2 at = float2(shapes[i].form.w - row * columns, row) * cell + q;
             float4 a = art.SampleLevel(linearClamp, at / float2(columns * cell, 2 * cell), 0);
             if (shapes[i].more.x < 0.5) a.rgb = shapes[i].ink.rgb * a.a;
             a *= shapes[i].ink.a;

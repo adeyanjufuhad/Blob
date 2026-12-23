@@ -222,6 +222,23 @@ float Run(Scene s, float limit = 5) { var t = 0f; while (s.Step(1 / 60f) && t < 
     Check("with Windows' animations off it opens in one step", !s.Step(1 / 60f) && s.HitTest(s.ItemCentre(5)) == 5);
 }
 {
+    var blank = new List<string>(); // the chip's rounding once hid the first name, but only with 12 circles
+    for (var n = 1; n <= items.Count; n++)
+    {
+        var some = items.Take(n).ToList();
+        var art = Art.Icons(some, Icon, scale); glass.SetArt(art.Pixels, art.Width, art.Height);
+        var s = new Scene(); s.Start(new(210, 210), some, scale, true);
+        for (var i = -1; i < n; i++)
+        {
+            s.Hover = i; s.Step(1); s.Fill(frame, size, Art.Cell(scale), Size.Empty); glass.Draw(frame);
+            var seen = glass.Read(); var dark = 0;
+            for (var y = (int)((s.Centre.Y - 22) * scale); y < (s.Centre.Y + 22) * scale; y++) for (var x = (int)((s.Centre.X - 22) * scale); x < (s.Centre.X + 22) * scale; x++) if (seen[(y * size + x) * 4 + 1] < 80) dark++;
+            if (dark < 20) blank.Add($"{(i < 0 ? "Shortcuts" : some[i].Name)} of {n}");
+        }
+    }
+    Check($"the middle always shows a name {string.Join(", ", blank)}", blank.Count == 0);
+}
+{
     var worst = 99.0; var onWorst = 99.0;
     for (var r = 0; r < 256; r += 51) for (var g = 0; g < 256; g += 51) for (var b = 0; b < 256; b += 51)
     {
