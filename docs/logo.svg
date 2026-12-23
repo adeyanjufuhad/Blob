@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Blob">
+  <defs>
+    <linearGradient id="body" gradientUnits="userSpaceOnUse" x1="108" y1="152" x2="200" y2="58">
+      <stop offset="0" stop-color="#2f80ed"/><stop offset=".52" stop-color="#3d9bf0"/><stop offset=".7" stop-color="#7cc3c9"/><stop offset=".84" stop-color="#ffc93c"/><stop offset="1" stop-color="#ffc02e"/>
+    </linearGradient>
+    <linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="30" y1="40" x2="220" y2="240">
+      <stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".45" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity=".8"/>
+    </linearGradient>
+    <clipPath id="drop"><path d="M134.14 67.97A26 26 0 0 0 167.06 49.58A34 34 0 1 1 209.12 90.75A26 26 0 0 0 191.45 124.06A88 88 0 1 1 134.14 67.97Z"/></clipPath>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+    <filter id="soft2" x="-50%" y="-80%" width="200%" height="260%"><feGaussianBlur stdDeviation="5"/></filter>
+  </defs>
+  <path d="M134.14 67.97A26 26 0 0 0 167.06 49.58A34 34 0 1 1 209.12 90.75A26 26 0 0 0 191.45 124.06A88 88 0 1 1 134.14 67.97Z" fill="url(#body)"/>
+  <g clip-path="url(#drop)">
+    <ellipse cx="104" cy="226" rx="74" ry="34" fill="#bdf3ff" opacity=".55" filter="url(#soft)"/>
+    <ellipse cx="206" cy="84" rx="24" ry="10" fill="#fff6d0" opacity=".7" filter="url(#soft2)"/>
+    <path d="M134.14 67.97A26 26 0 0 0 167.06 49.58A34 34 0 1 1 209.12 90.75A26 26 0 0 0 191.45 124.06A88 88 0 1 1 134.14 67.97Z" fill="none" stroke="url(#rim)" stroke-width="9"/>
+  </g>
+  <path d="M45 138A66 66 0 0 1 90 88" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" opacity=".92"/>
+  <circle cx="41" cy="163" r="6.5" fill="#fff" opacity=".92"/>
+  <path d="M180 54A21 21 0 0 1 194 38" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".95"/>
+</svg>
