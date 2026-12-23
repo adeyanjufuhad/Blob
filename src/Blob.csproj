@@ -9,29 +9,21 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>BlobApp</RootNamespace>
     <AssemblyName>Blob</AssemblyName>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Description>Shake your mouse. Your shortcuts bubble out.</Description>
     <ApplicationIcon>blob.ico</ApplicationIcon>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <InvariantGlobalization>true</InvariantGlobalization>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection> <!-- one thread and some memory less -->
+    <TieredPGO>false</TieredPGO> <!-- Blob mostly sleeps, so profiling itself costs more than it gains -->
     <NoWarn>$(NoWarn);WFO1000</NoWarn> <!-- about the visual form designer, which Blob doesn't use -->
   </PropertyGroup>
 
-  <!-- WebView2 also ships a WPF control. Leaving it out avoids a version clash and a file we never load. -->
-  <Target Name="DropWpfControl" BeforeTargets="ResolveAssemblyReferences">
-    <ItemGroup>
-      <Reference Remove="@(Reference)" Condition="'%(Filename)' == 'Microsoft.Web.WebView2.Wpf'" />
-    </ItemGroup>
-  </Target>
-
   <ItemGroup>
-    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
-    <EmbeddedResource Include="ui\index.html" LogicalName="index.html" />
     <EmbeddedResource Include="blob.ico" LogicalName="blob.ico" />
   </ItemGroup>
 
   <Import Project="Shaders.targets" />
-
 </Project>

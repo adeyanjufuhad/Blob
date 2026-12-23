@@ -9,7 +9,7 @@ namespace BlobApp;
 /// <summary>State of the four switches. Null means this PC doesn't have it or won't let us read it.</summary>
 public sealed record SwitchState(bool? Wifi, bool? Hotspot, bool? Bt, bool? Moon);
 
-public sealed record SwitchResult(bool Ok, string? Title = null, string? Detail = null);
+public sealed record SwitchResult(bool Ok, string? Title = null, string? Detail = null, string? Password = null);
 
 /// <summary>Wi-Fi, Bluetooth, mobile hotspot and do not disturb, using Windows' own APIs.</summary>
 public static class Switches
@@ -82,7 +82,7 @@ public static class Switches
         if (on.Status != TetheringOperationStatus.Success)
             return new(false, "Hotspot didn’t start", $"Windows said: {on.Status}. Check Mobile hotspot in Settings.");
         var ap = t.GetCurrentAccessPointConfiguration();
-        return new(true, "Hotspot is on", $"Network: {ap.Ssid}\nPassword: {ap.Passphrase}");
+        return new(true, "Hotspot is on", $"Network: {ap.Ssid}\nPassword: {ap.Passphrase}", ap.Passphrase);
     }
 
     public static SwitchResult SetQuiet(bool on)
