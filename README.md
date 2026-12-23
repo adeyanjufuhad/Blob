@@ -13,7 +13,7 @@ Blob is a tiny Windows app that stays out of sight until you shake the mouse. Th
 - **Your colour.** Clear glass, seven ready-made colours, or any colour you like. Icons stay readable on all of them.
 - **Quick switches.** Wi-Fi, mobile hotspot (it shows the network name and password), Bluetooth and do not disturb.
 - **Study mode.** One click silences notifications and starts a 25-minute timer.
-- **Light.** No web engine inside: about 30 MB of memory, and next to no processor time while hidden. It also runs without a graphics chip.
+- **Light.** No web engine inside: about 35 MB of memory, and next to no processor time while hidden. It also runs without a graphics chip.
 - **Leaves you alone.** It ignores dragging, small wiggles, full-screen games and presentations.
 - **Works from the keyboard.** Arrow keys to move, <kbd>Enter</kbd> to pick, <kbd>Esc</kbd> to close. It respects Windows' reduced motion and reduced transparency settings.
 
