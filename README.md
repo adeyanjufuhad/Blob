@@ -6,6 +6,14 @@ Blob is a tiny Windows app that stays out of sight until you shake the mouse. Th
 
 ![Blob opening in clear, blue and pink glass](docs/blob.gif)
 
+## Get it
+
+**[Download Blob.exe](https://github.com/adeyanjufuhad/Blob/releases/latest/download/Blob.exe)**, open it, and shake your mouse. There is nothing to install. On a slow connection, take the smaller [Blob.zip](https://github.com/adeyanjufuhad/Blob/releases/latest/download/Blob.zip) and unzip it.
+
+Blob isn't signed yet, so Windows may say it doesn't recognise it. Choose **More info**, then **Run anyway**. [GitHub builds the file](.github/workflows/build.yml) straight from this code.
+
+You need 64-bit Windows 10 (2004) or later. To quit, right-click the blob near the clock. To remove it, untick **Start with Windows** in that same menu, quit, then delete the file and the `%LOCALAPPDATA%\Blob` folder with your settings.
+
 ## What it does
 
 - **Opens where you already are.** Shake the mouse sideways or up and down, or press <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Space</kbd>.
@@ -23,7 +31,7 @@ Blob has no account, no analytics and no server. To make real glass, it takes a 
 
 ## Build it
 
-You need Windows 10 (2004) or later and the [.NET 10 SDK](https://dotnet.microsoft.com/download).
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 
 ```powershell
 dotnet run --project src
