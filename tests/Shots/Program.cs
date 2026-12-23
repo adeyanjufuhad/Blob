@@ -17,23 +17,43 @@ List<Item> items =
     App("Browser"), App("Files"), App("Music"), App("Code"), App("Notes"), App("Writer"),
     new() { Kind = ItemKind.Study, Id = "study", Name = "Study mode", Glyph = "\uE945", On = false }, new() { Kind = ItemKind.Settings, Id = "settings", Name = "Customise", Glyph = "\uE710" },
 ];
-Color[] looks = [Color.IndianRed, Color.Goldenrod, Color.MediumSeaGreen, Color.SteelBlue, Color.CornflowerBlue, Color.SlateBlue];
+// Made-up apps, so nobody's logo ends up in a picture.
+Dictionary<string, (Color Colour, string Glyph)> looks = new()
+{
+    ["Browser"] = (Color.FromArgb(38, 132, 255), "\uE774"), ["Files"] = (Color.FromArgb(245, 166, 35), "\uE8B7"), ["Music"] = (Color.FromArgb(29, 185, 116), "\uE8D6"),
+    ["Code"] = (Color.FromArgb(104, 81, 214), "\uE943"), ["Notes"] = (Color.FromArgb(233, 84, 107), "\uE70B"), ["Writer"] = (Color.FromArgb(24, 100, 171), "\uE8A5"),
+};
 Bitmap Icon(string id)
 {
     var b = new Bitmap(48, 48, PixelFormat.Format32bppPArgb);
     using var g = Graphics.FromImage(b); g.SmoothingMode = SmoothingMode.AntiAlias;
-    using var brush = new SolidBrush(looks[Math.Abs(id[0] * 7 + id.Length) % looks.Length]);
-    g.FillEllipse(brush, 3, 3, 42, 42); g.FillRectangle(Brushes.White, 15, 20, 18, 8);
+    using var brush = new SolidBrush(looks[id].Colour);
+    using var tile = new GraphicsPath();
+    foreach (var (x, y, from) in new[] { (2, 2, 180), (24, 2, 270), (24, 24, 0), (2, 24, 90) }) tile.AddArc(x, y, 22, 22, from, 90);
+    g.FillPath(brush, tile);
+    using var mark = new Font("Segoe MDL2 Assets", 26, GraphicsUnit.Pixel);
+    using var middle = new StringFormat(StringFormat.GenericTypographic) { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
+    g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
+    g.DrawString(looks[id].Glyph, mark, Brushes.White, new RectangleF(0, 1, 48, 48), middle);
     return b;
 }
 
 using var paper = new Bitmap(size, size, PixelFormat.Format32bppRgb);
 using (var g = Graphics.FromImage(paper))
 {
-    using var sky = new LinearGradientBrush(new Rectangle(0, 0, size, size), Color.FromArgb(28, 44, 92), Color.FromArgb(232, 120, 96), 60f);
+    g.SmoothingMode = SmoothingMode.AntiAlias;
+    using var sky = new LinearGradientBrush(new Rectangle(0, 0, size, size), Color.FromArgb(24, 40, 98), Color.FromArgb(255, 138, 112), 58f);
     g.FillRectangle(sky, 0, 0, size, size);
+    for (var i = 0; i < 9; i++) // stripes, because glass only shows when it has something to bend
+    {
+        using var pen = new Pen(Color.FromArgb(70, i % 3 == 0 ? Color.Gold : i % 3 == 1 ? Color.DeepSkyBlue : Color.White), 9 * scale);
+        var y = (i * 58 - 60) * scale;
+        g.DrawBezier(pen, -20, y + 90 * scale, size * .3f, y - 60 * scale, size * .65f, y + 190 * scale, size + 20, y + 20 * scale);
+    }
     using var words = new Font("Segoe UI", 15 * scale, FontStyle.Bold, GraphicsUnit.Pixel);
-    for (var y = 0; y < 14; y++) g.DrawString("The quick brown fox jumps over the lazy dog", words, y % 3 == 0 ? Brushes.Gold : Brushes.White, 10, y * 30 * scale);
+    g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
+    g.DrawString("Your desktop, your apps, whatever is on the screen", words, Brushes.White, 22 * scale, 128 * scale);
+    g.DrawString("shows through the glass and bends at its edges.", words, Brushes.White, 22 * scale, 276 * scale);
 }
 
 var clock = Stopwatch.StartNew();
@@ -84,7 +104,7 @@ Strip("opening", Opening());
 
 IEnumerable<Bitmap> Colours()
 {
-    foreach (var c in new Color?[] { null, Color.FromArgb(47, 128, 237), Color.FromArgb(230, 72, 118), Color.FromArgb(34, 40, 56), Color.FromArgb(250, 214, 90) })
+    foreach (var c in new Color?[] { null, Color.FromArgb(47, 128, 237), Color.FromArgb(124, 92, 255), Color.FromArgb(230, 72, 118), Color.FromArgb(255, 122, 89), Color.FromArgb(250, 214, 90), Color.FromArgb(47, 191, 143), Color.FromArgb(34, 40, 56) })
     {
         var scene = new Scene { Palette = Palette.For(c, false), Hover = 4 };
         scene.Start(new(210, 210), items, scale, true);
@@ -100,7 +120,7 @@ IEnumerable<Bitmap> Cards()
     scene.Start(new(60, 400), items, scale, false);
     for (var i = 0; i < 100; i++) scene.Step(1 / 120f);
     yield return Shoot(scene);
-    var card = Art.Card("Hotspot is on", "Network: LAPTOP 1234\nPassword: 5k7&<b>x", ["Done", "Copy password"], 0, false, scale);
+    var card = Art.Card("Hotspot is on", "Network: Blob laptop\nPassword: sunny-harbour-42", ["Done", "Copy password"], 0, false, scale);
     glass.SetCard(card.Sheet.Pixels, card.Sheet.Width, card.Sheet.Height);
     cardSize = new(card.Sheet.Width, card.Sheet.Height);
     scene.ShowCard(card.Height);
@@ -126,21 +146,39 @@ Strip("cards", Cards());
     Console.WriteLine($"one opening: {times.Count} frames, typical {times[times.Count / 2]:F1} ms, slowest {times[^1]:F1} ms (a 60 Hz screen allows 16.7)");
 }
 
-if (args.Contains("film")) // every frame of an opening and closing in three colours, for the README
+if (args.Contains("film")) // every frame of a shake, an opening and a pick, in three colours, for the README
 {
     var n = 0;
+    PointF At(float t) => new(210 + 52 * MathF.Sin(t * 34) * Math.Min(1, t * 6), 214 + 7 * MathF.Sin(t * 21));
+    void Film(Bitmap shot, PointF mouse, float press = 1)
+    {
+        using (shot) using (var g = Graphics.FromImage(shot))
+        {
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.TranslateTransform(mouse.X * scale, mouse.Y * scale);
+            g.ScaleTransform(1.25f * scale * press, 1.25f * scale * press);
+            PointF[] arrow = [new(0, 0), new(0, 16.5f), new(3.9f, 12.9f), new(6.4f, 18.7f), new(9, 17.6f), new(6.5f, 11.9f), new(11.8f, 11.7f)];
+            g.FillPolygon(Brushes.White, arrow);
+            using var edge = new Pen(Color.Black, 1.1f) { LineJoin = LineJoin.Round };
+            g.DrawPolygon(edge, arrow);
+            shot.Save(Path.Combine(folder, $"film-{n++:D3}.png"));
+        }
+    }
     foreach (var c in new Color?[] { null, Color.FromArgb(47, 128, 237), Color.FromArgb(230, 72, 118) })
     {
+        for (var i = 0; i < 24; i++) Film(new Bitmap(paper), At(i / 30f));
         var scene = new Scene { Palette = Palette.For(c, false) };
         scene.Start(new(210, 210), items, scale, false);
-        for (var t = 0; t < 54; t++)
+        PointF from = At(23 / 30f), to = new(scene.ItemCentre(4).X + 2, scene.ItemCentre(4).Y + 3);
+        for (var i = 0; i < 58; i++)
         {
-            if (t == 26) scene.Hover = 4;
-            if (t == 34) scene.Hover = 5;
-            if (t == 46) scene.Close();
+            var go = Math.Clamp((i - 22) / 14f, 0, 1); go = go * go * (3 - 2 * go);
+            var mouse = new PointF(from.X + (to.X - from.X) * go, from.Y + (to.Y - from.Y) * go);
+            if (i is > 20 and < 48) scene.Hover = scene.HitTest(mouse) ?? -1;
+            if (i == 46) scene.Pressed = 4;
+            if (i == 48) scene.Close();
             scene.Step(1 / 30f);
-            using var shot = Shoot(scene);
-            shot.Save(Path.Combine(folder, $"film-{n++:D3}.png"));
+            Film(Shoot(scene), mouse, i is 46 or 47 ? .88f : 1);
         }
     }
 }
