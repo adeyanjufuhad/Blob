@@ -33,7 +33,10 @@ internal static class Art
             {
                 var name = i < items.Count ? items[i].Name : "Shortcuts";
                 var inset = 2.5f * scale;
-                g.DrawString(name, label, Brushes.White, new RectangleF(i * cell + inset, cell + inset, cell - 2 * inset, cell - 2 * inset), middle);
+                // A word too long for the middle gets smaller letters instead of being cut in two.
+                var widest = name.Split(' ').Max(word => g.MeasureString(word, label, PointF.Empty, StringFormat.GenericTypographic).Width);
+                using var fitted = new Font(Words, label.Size * Math.Clamp((cell - 2 * inset) * .97f / widest, .7f, 1), FontStyle.Bold, GraphicsUnit.Pixel);
+                g.DrawString(name, fitted, Brushes.White, new RectangleF(i * cell + inset, cell + inset, cell - 2 * inset, cell - 2 * inset), middle);
                 if (i == items.Count) break;
 
                 var square = new RectangleF(i * cell, 0, cell, cell);
