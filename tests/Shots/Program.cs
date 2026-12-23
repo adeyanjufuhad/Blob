@@ -222,6 +222,7 @@ float Run(Scene s, float limit = 5) { var t = 0f; while (s.Step(1 / 60f) && t < 
     Check("with Windows' animations off it opens in one step", !s.Step(1 / 60f) && s.HitTest(s.ItemCentre(5)) == 5);
 }
 {
+    var split = new List<string>();
     var blank = new List<string>(); // the chip's rounding once hid the first name, but only with 12 circles
     for (var n = 1; n <= items.Count; n++)
     {
@@ -231,12 +232,14 @@ float Run(Scene s, float limit = 5) { var t = 0f; while (s.Step(1 / 60f) && t < 
         for (var i = -1; i < n; i++)
         {
             s.Hover = i; s.Step(1); s.Fill(frame, size, Art.Cell(scale), Size.Empty); glass.Draw(frame);
-            var seen = glass.Read(); var dark = 0;
-            for (var y = (int)((s.Centre.Y - 22) * scale); y < (s.Centre.Y + 22) * scale; y++) for (var x = (int)((s.Centre.X - 22) * scale); x < (s.Centre.X + 22) * scale; x++) if (seen[(y * size + x) * 4 + 1] < 80) dark++;
-            if (dark < 20) blank.Add($"{(i < 0 ? "Shortcuts" : some[i].Name)} of {n}");
+            var seen = glass.Read(); var dark = 0; int top = size, bottom = 0; var name = i < 0 ? "Shortcuts" : some[i].Name;
+            for (var y = (int)((s.Centre.Y - 22) * scale); y < (s.Centre.Y + 22) * scale; y++) for (var x = (int)((s.Centre.X - 22) * scale); x < (s.Centre.X + 22) * scale; x++) if (seen[(y * size + x) * 4 + 1] < 80) { dark++; top = Math.Min(top, y); bottom = Math.Max(bottom, y); }
+            if (dark < 20) blank.Add($"{name} of {n}");
+            if (!name.Contains(' ') && bottom - top > 16 * scale && !split.Contains(name)) split.Add(name);
         }
     }
     Check($"the middle always shows a name {string.Join(", ", blank)}", blank.Count == 0);
+    Check($"a single word stays on one line {string.Join(", ", split)}", split.Count == 0);
 }
 {
     var worst = 99.0; var onWorst = 99.0;

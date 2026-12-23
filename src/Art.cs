@@ -34,9 +34,19 @@ internal static class Art
                 var name = i < items.Count ? items[i].Name : "Shortcuts";
                 var inset = 2.5f * scale;
                 // A word too long for the middle gets smaller letters instead of being cut in two.
-                var widest = name.Split(' ').Max(word => g.MeasureString(word, label, PointF.Empty, StringFormat.GenericTypographic).Width);
-                using var fitted = new Font(Words, label.Size * Math.Clamp((cell - 2 * inset) * .97f / widest, .7f, 1), FontStyle.Bold, GraphicsUnit.Pixel);
+                var room = new SizeF(cell - 2 * inset, cell - 2 * inset);
+                var fitted = label;
+                foreach (var word in name.Split(' '))
+                    while (fitted.Size > label.Size * .7f)
+                    {
+                        g.MeasureString(word, fitted, room, middle, out _, out var lines);
+                        if (lines <= 1) break;
+                        var smaller = new Font(Words, fitted.Size * .96f, FontStyle.Bold, GraphicsUnit.Pixel);
+                        if (fitted != label) fitted.Dispose();
+                        fitted = smaller;
+                    }
                 g.DrawString(name, fitted, Brushes.White, new RectangleF(i * cell + inset, cell + inset, cell - 2 * inset, cell - 2 * inset), middle);
+                if (fitted != label) fitted.Dispose();
                 if (i == items.Count) break;
 
                 var square = new RectangleF(i * cell, 0, cell, cell);
